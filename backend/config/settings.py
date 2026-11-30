@@ -50,6 +50,7 @@ INSTALLED_APPS = [
     "rest_framework",
 
     # local apps
+    "core",
     "accounts",
 ]
 
@@ -151,6 +152,8 @@ REST_FRAMEWORK = {
         # DEFAULT_PERMISSION_CLASSES answers "is this caller allowed in?" We set IsAuthenticated, so every endpoint is locked by default. We'll open register and login on purpose. Locked-by-default is safer: if you forget a setting, the endpoint stays closed.
         "rest_framework.permissions.IsAuthenticated",
     ),
+    "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler", #custom exception handler
+    "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPagination", #custom pagination
 }
 
 # SimpleJWT
@@ -158,4 +161,15 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=int(os.getenv("JWT_ACCESS_MINUTES", "15"))),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=int(os.getenv("JWT_REFRESH_DAYS", "7"))),
     "AUTH_HEADER_TYPES": ("Bearer",),
+}
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {
+        "console": {"class": "logging.StreamHandler"},
+    },
+    "loggers": {
+        "core": {"handlers": ["console"], "level": "INFO"},
+    },
 }
