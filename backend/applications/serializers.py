@@ -23,10 +23,11 @@ class ApplicationSerializer(serializers.ModelSerializer):
             "salary_max",
             "applied_date",
             "notes",
+            "position",
             "created_at",
             "updated_at",
         )
-        read_only_fields = ("id", "created_at", "updated_at")
+        read_only_fields = ("id", "position", "created_at", "updated_at")
 
     def validate(self, attrs):
         salary_min = attrs.get("salary_min", getattr(
@@ -40,3 +41,10 @@ class ApplicationSerializer(serializers.ModelSerializer):
             )
 
         return attrs
+
+
+class ApplicationMoveSerializer(serializers.Serializer):
+    """Input for POST /api/applications/<id>/move/."""
+
+    status = serializers.ChoiceField(choices=Application.Status.choices)
+    position = serializers.IntegerField(min_value=0, required=False)
