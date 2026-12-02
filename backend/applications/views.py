@@ -1,3 +1,9 @@
+from datetime import timedelta
+
+from django.db.models import Count
+from django.utils import timezone
+from rest_framework.decorators import action
+from rest_framework.response import Response
 from rest_framework import viewsets
 
 from .models import Application
@@ -28,3 +34,32 @@ class ApplicationViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         # Owner comes from the JWT, never from the request body.
         serializer.save(user=self.request.user)
+
+    @action(detail=False, methods=["get"])
+    def stats(self, request):
+        """Dashboard numbers for the logged-in user."""
+        queryset = self.get_queryset()
+
+        # Start every status at 0 so the response always has all five keys.
+        by_status = {value: 0 for value in Application.Status.values}
+
+        # One query: SELECT status, COUNT(id) ... WHERE user_id = <you> GROUP BY status
+        rows = (
+            queryset
+            .values("status")
+            .annotate(count=Count("id"))
+            .order_by()
+        )
+        for row in rows:
+            by_status[row["status"]] = row["count"]
+
+        thirty_days_ago = timezone.localdate() - timedelta(days=30)
+        applied_last_30_days = queryset.filter(
+            applied_date__gte=thirty_days_ago
+        ).count()
+
+        return Response({
+            "total": sum(by_status.values()),
+            "by_status": by_status,
+            "applied_last_30_days": applied_last_30_days,
+        })
