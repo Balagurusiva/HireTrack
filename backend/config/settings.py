@@ -48,10 +48,12 @@ INSTALLED_APPS = [
 
     # third-party
     "rest_framework",
+    "django_filters",
 
     # local apps
     "core",
     "accounts",
+    "applications",
 ]
 
 MIDDLEWARE = [
@@ -154,6 +156,12 @@ REST_FRAMEWORK = {
     ),
     "EXCEPTION_HANDLER": "core.exceptions.custom_exception_handler", #custom exception handler
     "DEFAULT_PAGINATION_CLASS": "core.pagination.StandardPagination", #custom pagination
+    # Which query-param filters every list endpoint supports (each view picks its own fields).
+    "DEFAULT_FILTER_BACKENDS": (
+        "django_filters.rest_framework.DjangoFilterBackend",
+        "rest_framework.filters.SearchFilter",
+        "rest_framework.filters.OrderingFilter",
+    ),
 }
 
 # SimpleJWT
